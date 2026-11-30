@@ -9,6 +9,7 @@ test_files=(
     "$SCRIPT_DIR/test_config.sh"
     "$SCRIPT_DIR/test_system_info.sh"
     "$SCRIPT_DIR/test_debug.sh"
+    "$SCRIPT_DIR/test_keymap.sh"
 )
 
 status=0
