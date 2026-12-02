@@ -5,7 +5,8 @@
 -- Avoid conflict with edit motion"
 return { -- enhance [/{/'..., auto balance pairs
   'Krasjet/auto.pairs',
-  config = function()
-    vim.g.AutoPairsShortcutBackInsert = '<M-B>'
+  init = function()
+    -- Reserve Alt+b/B for the Bash word motions, including buffer-local maps.
+    vim.g.AutoPairsShortcutBackInsert = ''
   end
 }

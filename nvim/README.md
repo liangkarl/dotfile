@@ -1,5 +1,29 @@
 # Configuration for NeoVim
 
+## Bash-style insert bindings
+
+These bindings follow `bash/init/30_keymap.bash` in insert mode:
+
+| Keys | Action |
+| --- | --- |
+| Alt+h/l/j/k | Move left/right/down/up, staying in insert mode |
+| Alt+b/w | Move across one letters/digits/underscore, whitespace, or punctuation segment |
+| Alt+B/W | Move backward/forward across a whitespace-separated WORD |
+| Alt+d/D | Delete forward using the segment/WORD rule |
+| Alt+Backspace / Alt+Shift+Backspace | Delete backward using the segment/WORD rule |
+| Alt+z | Undo |
+| Alt+v | Insert the unnamed register, including text deleted by these bindings |
+
+Word movement and deletion work across lines and stop at buffer boundaries.
+Newlines are whitespace for segment and WORD operations, so segment movement
+crosses a newline and adjacent indentation in one step. WORD movement consumes
+whitespace before the word in the direction of travel, matching Bash.
+Alt+Shift+Backspace follows Readline's `unix-word-rubout`, using spaces and tabs
+as separators, preserving Readline's treatment of newlines as part of a WORD.
+The word rules do not depend on the buffer's `iskeyword` setting. AutoPairs'
+back-insert shortcut is disabled to free Alt+b/B. Command-line mappings keep
+their existing behavior.
+
 ## Plugin
 
 There were some good plugins dropped out the installed list as they
