@@ -123,7 +123,7 @@ load() {
             eval "${f}.unload() { unset -f '${f}.cmd' '${f}.unload'; }"
         elif [[ "$mode" == export ]]; then
             marker="__${f^^}_BASH_INCLUDED"
-            if [[ ! -v $marker ]]; then
+            if [[ -z "${!marker+x}" ]]; then
                 if [[ ! -e "$lib" ]]; then
                     echo "$FUNCNAME: library not found: $lib" >&2
                     return 1
@@ -134,7 +134,7 @@ load() {
             for f in $list; do
                 if declare -F "$f" > /dev/null; then
                     export -f "$f"
-                elif [[ -v $f ]]; then
+                elif [[ -n "${!f+x}" ]]; then
                     export "$f"
                 fi
             done
