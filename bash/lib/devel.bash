@@ -70,45 +70,6 @@ path.prepend() {
   eval "$var=\"$dir\${$var:+:\${$var}}\""
 }
 
-# usage:
-# path.load FILE
-path.load() {
-    local path name
-
-    name="$(basename $1)"
-    path="$(dirname $1)"
-    [[ -z "$path" ]] && path=$(pwd)
-    path="$(path.abs $path)"
-
-    while [[ ! -e ${path}/$name ]]; do
-        [[ -z "${path}" ]] && return 1
-        path="${path%/*}"
-    done
-
-    echo ${path}/$name
-}
-
-source.load() {
-    source $(path.load $* || echo "$*")
-}
-
-source.dir() {
-    eval "$(find $1 -type f -exec 'echo' 'source' '{};' ';' | sort)"
-}
-
-# call the func to get the file path inside the sourced script
-source.path() {
-    eval "path.abs \"\${BASH_SOURCE[1]}\""
-}
-
-source.dirname() {
-    source.path | xargs dirname
-} 2> $__N
-
-source.name() {
-    eval "basename \"\${BASH_SOURCE[1]}\""
-} 2> $__N
-
 # list.idx_of LIST VALUE
 list.idx_of() {
     [[ $# -lt 2 ]] && return

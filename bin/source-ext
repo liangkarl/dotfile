@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# source -l FILE [args...]: find FILE upwards, then source it (like source.load)
+# source -d DIR: recursively source files under DIR in sorted path order
+# source -p FILE: find FILE upwards and print its path (like path.load)
+# source -n: print the calling file's absolute path (like source.path)
+# source -h: show help
+# source: report a missing file with the caller's file, line, and function
+# Install the wrapper with: source source-ext
+# Ordinary source FILE [args...] calls delegate to the Bash builtin.
+# When executed, only -p and -h can be used; loading needs the sourced wrapper.
+
+source() {
+    case ${1:-} in
+        -h)
+            [[ $# -eq 1 ]] || { printf 'ERROR: source -h takes no arguments\n' >&2; return 2; }
+            cat <<'HELP'
+Usage: source FILE [args...]
+       source -l FILE [args...]
+       source -d DIR
+       source -p FILE
+       source -n
+       source -h
+
+Install the wrapper in the calling shell first:
+    source source-ext
+
+  -l  Search for FILE from its directory upwards, then source it.
+      If not found, fall back to the builtin's normal file lookup.
+  -d  Recursively source every regular file under DIR in sorted path order.
+      Stop and return the first failing file's status.
+  -p  Search for FILE from its directory upwards and print its absolute path.
+  -n  Print the calling file's absolute path.
+  -h  Show help.
+
+Use source -- FILE [args...] for file names beginning with -.
+Executing bin/source-ext supports -p and -h; other operations require the wrapper.
+HELP
+            return
+            ;;
+        -l)
+            [[ $# -ge 2 && -n "$2" ]] || { printf 'ERROR: source -l requires FILE\n' >&2; return 2; }
+            local __source_file
+            # shellcheck disable=SC1091
+            if __source_file=$(source -p "$2"); then
+                shift 2
+                set -- "$__source_file" "$@"
+            else
+                shift
+            fi
+            ;;
+        -d)
+            [[ $# -eq 2 && -n "$2" ]] || { printf 'ERROR: source -d requires DIR\n' >&2; return 2; }
+            local __source_dir __source_file __source_scan
+            local -a __source_files
+            __source_dir=$(CDPATH='' cd -- "$2" && pwd) || return
+            mapfile -d '' -t __source_files < <(set -o pipefail; find "$__source_dir" -type f -print0 | LC_ALL=C sort -z)
+            __source_scan=$!
+            wait "$__source_scan" || return
+            shift 2
+            for __source_file in "${__source_files[@]}"; do
+                builtin source "$__source_file" || return
+            done
+            return
+            ;;
+        -p|-n)
+            local __source_mode=$1 __source_file __source_dir __source_name
+            if [[ "$__source_mode" == -p ]]; then
+                [[ $# -eq 2 && -n "$2" ]] || { printf 'ERROR: source -p requires FILE\n' >&2; return 2; }
+                __source_file=$2
+            else
+                [[ $# -eq 1 ]] || { printf 'ERROR: source -n takes no arguments\n' >&2; return 2; }
+                __source_file=${BASH_SOURCE[1]:-}
+                [[ -n "$__source_file" ]] || { printf 'ERROR: source -n has no calling file\n' >&2; return 1; }
+            fi
+            __source_file=$(realpath -m -s -- "$__source_file" 2>/dev/null \
+                || grealpath -m -s -- "$__source_file") || return
+            if [[ "$__source_mode" == -n ]]; then
+                printf '%s\n' "$__source_file"
+                return
+            fi
+            __source_name=${__source_file##*/}
+            __source_dir=${__source_file%/*}
+            __source_dir=${__source_dir:-/}
+            while :; do
+                __source_file=${__source_dir%/}/$__source_name
+                if [[ -e "$__source_file" ]]; then
+                    printf '%s\n' "$__source_file"
+                    return
+                fi
+                [[ "$__source_dir" == / ]] && return 1
+                __source_dir=${__source_dir%/*}
+                __source_dir=${__source_dir:-/}
+            done
+            ;;
+        --)
+            shift
+            ;;
+        -*)
+            printf 'ERROR: unknown source option: %s\n' "$1" >&2
+            return 2
+            ;;
+        *) ;;
+    esac
+
+    if [[ $# -eq 0 || -z "$1" ]]; then
+        printf 'ERROR: %s:%s: %s: source requires a file\n' \
+            "${BASH_SOURCE[1]:--bash}" "${BASH_LINENO[0]:-0}" "${FUNCNAME[1]:--bash}" >&2
+        return 2
+    fi
+
+    if [[ ! -e "$1" ]]; then
+        local __source_found='' __source_path=${PATH:-} __source_dir
+        if [[ "$1" != */* ]] && shopt -q sourcepath; then
+            while :; do
+                __source_dir=${__source_path%%:*}
+                if [[ -e "${__source_dir:-.}/$1" ]]; then
+                    __source_found=yes
+                    break
+                fi
+                [[ "$__source_path" == *:* ]] || break
+                __source_path=${__source_path#*:}
+            done
+        fi
+        if [[ -z "$__source_found" ]]; then
+            printf 'ERROR: %s:%s: %s: source file not found: %s\n' \
+                "${BASH_SOURCE[1]:--bash}" "${BASH_LINENO[0]:-0}" "${FUNCNAME[1]:--bash}" "$1" >&2
+            return 1
+        fi
+    fi
+    builtin source "$@"
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    # shellcheck disable=SC1090
+    case ${1:-} in
+        -p|-h) source "$@" ;;
+        '') printf "$0\n" ;;
+        *) printf 'ERROR: install the wrapper with: source source-ext\n' >&2; exit 2 ;;
+    esac
+fi
