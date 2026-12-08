@@ -75,7 +75,7 @@ fi
 if cmd.has reboot; then
     # Override reboot command to avoid rebooting computer accidentally
     reboot() {
-        echo "If you want to reboot the computer, please try 'builtin reboot'." >&2
+        echo "If you want to reboot the computer, please try 'command reboot'." >&2
     }
 fi
 
@@ -122,20 +122,6 @@ man.vim() {
     cmd+=$rm_empty
 
     eval $cmd
-}
-
-file() {
-    local f args
-    # Assume input parameters are commands if they don't exist
-    for f in "$@"; do
-        if [[ -e "$f" ]]; then
-            args+="$f "
-        else
-            args+="$(which $f) "
-        fi
-    done
-
-    command file $args
 }
 
 # Use for some environment settings failing to link brew libs/cmds
