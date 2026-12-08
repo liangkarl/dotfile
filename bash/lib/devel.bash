@@ -106,10 +106,4 @@ is_unum() { case $1        in '' | . | *[!0-9.]* | *.*.* ) return 1;; esac ;}
 is_num()  { case ${1#[-+]} in '' | . | *[!0-9.]* | *.*.* ) return 1;; esac ;}
 is_hex()  { ((16#$1)) &> $__N || return 1; }
 
-# pause [ret]
-pause() {
-    read -p "Press ENTER to continue."
-    return $1
-}
-
 __bash_env_record_end

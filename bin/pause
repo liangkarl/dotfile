@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# pause [ret]: wait for ENTER on the terminal, then exit with ret (default 0).
+
+exec 3<> /dev/tty || exit
+
+# Show cursor
+# trap 'printf "\e[?25h" >&3' EXIT
+# trap 'exit 129' HUP
+# trap 'exit 130' INT
+# trap 'exit 143' TERM
+#
+# Hide cursor
+# printf '\e[?25l' >&3
+
+read -r -p "Press ENTER to continue." <&3 || exit
+exit "${1:-0}"
