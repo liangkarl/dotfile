@@ -109,39 +109,6 @@ source.name() {
     eval "basename \"\${BASH_SOURCE[1]}\""
 } 2> $__N
 
-msg.err() {
-    local r=$?
-    if [[ "$r" -eq 0 ]]; then
-        r=255
-    fi
-    msg "ERROR: $*" >&2
-    return $r
-}
-
-msg.warn() {
-    msg " WARN: $*" >&2
-}
-
-msg.info() {
-    msg " INFO: $*"
-}
-
-msg() {
-    printf -- "$@\n"
-}
-
-msg.exit() {
-    local r
-
-    r=$1; shift
-    if [[ "$r" -ne 0 ]]; then
-        msg.err "$*"
-    else
-        msg.info "$*"
-    fi
-    exit $r
-}
-
 # list.idx_of LIST VALUE
 list.idx_of() {
     [[ $# -lt 2 ]] && return

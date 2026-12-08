@@ -913,7 +913,7 @@ info.write() {
 		remote_tag="$TAG"
 		remote="${REF%%/$TAG}"
 	else
-		msg.err "no matched pattern ($REF) for br:$BR or tag:$TAG"
+		msg -e "no matched pattern ($REF) for br:$BR or tag:$TAG"
 	fi
 
 	config.load "$infos"

@@ -12,7 +12,7 @@ for i in $(find $1 -type f -name *.patch | sort); do
 		continue
 	fi
 	if ! patch -p1 < $i; then
-		msg.err "Failed: $i"
+		msg -e "Failed: $i"
 		skip=y
 	fi
 done

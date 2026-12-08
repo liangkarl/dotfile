@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# msg -i xxx: info msg, format: INFO: xxx
+# msg -w xxx: warn msg, format: WARN: xxx
+# msg -e xxx: error msg format: ERROR: xxx
+# msg -R xxx: red text
+# msg -W xxx: white text
+# msg -Y xxx: yellow text
+# msg -h: help message
+# msg: show the current msg path for source command
+# msg -q <code> [text...]: show INFO (0) or ERROR (nonzero) and exit the caller
+#     Only available after 'source msg' or 'source "$(msg)"'.
+# Severity and color options may be combined. Use -- before text starting with -.
+# WARN and ERROR go to stderr; other messages go to stdout.
+
+msg() {
+    # Preserve the caller's failure status for error messages.
+    # shellcheck disable=SC2319
+    local status=$?
+    local OPTIND=1 OPTARG option prefix='' color='' reset='' code='' quit='' stream=1
+
+    if [[ $# -eq 0 ]]; then
+        printf '%s\n' "${BASH_SOURCE[0]}"
+        return
+    fi
+
+    while getopts ':iweRWYhq:' option; do
+        case $option in
+            i) prefix='INFO: '; stream=1 ;;
+            w) prefix='WARN: '; stream=2 ;;
+            e) prefix='ERROR: '; stream=2 ;;
+            R) color=$'\e[31m' ;;
+            W) color=$'\e[37m' ;;
+            Y) color=$'\e[33m' ;;
+            h)
+                cat <<'HELP'
+Usage: msg [-i|-w|-e] [-R|-W|-Y] [--] text...
+       msg -h
+       msg
+       msg [-i|-w|-e] [-R|-W|-Y] -q <code> [text...]
+
+  -i  INFO message on stdout
+  -w  WARN message on stderr
+  -e  ERROR message on stderr (returns 255; when sourced, preserves prior failure)
+  -R  Red text
+  -W  White text
+  -Y  Yellow text
+  -h  Show help
+  -q  Print a message and exit the calling shell with code (0-255).
+      Requires sourcing msg first; defaults to INFO for 0, ERROR otherwise.
+
+With no arguments, print the path for source "$(msg)".
+HELP
+                return
+                ;;
+            q) code=$OPTARG; quit=1 ;;
+            :) printf 'ERROR: option -%s requires an argument\n' "$OPTARG" >&2; return 2 ;;
+            \?) printf 'ERROR: unknown option: -%s\n' "$OPTARG" >&2; return 2 ;;
+        esac
+    done
+    shift "$((OPTIND - 1))"
+
+    if [[ -n "$quit" ]]; then
+        if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+            printf 'ERROR: -q requires sourcing msg first\n' >&2
+            return 2
+        fi
+        if [[ ! "$code" =~ ^[0-9]{1,3}$ ]] || ((10#$code > 255)); then
+            printf 'ERROR: exit code must be an integer from 0 to 255\n' >&2
+            return 2
+        fi
+        code=$((10#$code))
+        if [[ -z "$prefix" ]]; then
+            if [[ "$code" -eq 0 ]]; then
+                prefix='INFO: '
+            else
+                prefix='ERROR: '
+                stream=2
+            fi
+        fi
+    fi
+
+    [[ -z "$color" ]] || reset=$'\e[0m'
+    printf '%s%s%s%s\n' "$color" "$prefix" "$*" "$reset" >&"$stream"
+
+    if [[ -n "$code" ]]; then
+        exit "$code"
+    fi
+
+    if [[ "$prefix" == 'ERROR: ' ]]; then
+        [[ "$status" -ne 0 ]] && return "$status"
+        return 255
+    fi
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    msg "$@"
+fi

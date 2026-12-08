@@ -19,7 +19,7 @@ if cmd.has apt; then
 	for c in ${list[@]}; do
 		if sudo apt install -y $c; then
 			user-alts install $c $(which $c)
-			msg.info "==== Install $c completed ===="
+			msg -i "==== Install $c completed ===="
 		else
 			found_err=y
 		fi
@@ -27,8 +27,8 @@ if cmd.has apt; then
 fi | tee $tmp
 
 if [[ "$found_err" == y ]]; then
-	msg.err "Error found!"
-	msg.err "Please reference log: $tmp"
+	msg -e "Error found!"
+	msg -e "Please reference log: $tmp"
 else
 	rm $tmp
 fi

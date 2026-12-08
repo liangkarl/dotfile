@@ -17,6 +17,7 @@ source bash-env || { return 1 2>/dev/null || exit 1; }
 load config
 load devel
 load debug
+source msg || exit 1
 
 shopt -s extglob
 tio="$(which tio || which tio.exe)"
@@ -34,7 +35,7 @@ leave() {
 
 list_port() {
 	local ls d
-	msg.info "port List:"
+	msg -i "port List:"
 	if [[ -n "$WSL_DISTRO_NAME" ]]; then
 		if [[ "$cmd" == 'ss' ]]; then
 			eval $cmd -list
@@ -52,32 +53,32 @@ list_port() {
 
 setup_uart() {
 	cmd=$(input -o menu -t "Select a command as backend" "${cmds[@]}")
-	msg.info "backend: $(basename $cmd)"
+	msg -i "backend: $(basename $cmd)"
 
 	# baudrate
 	opt=$(input -o menu -t 'baudrate setup' -d 'b115200' 'b9600' 'b921600' 'b115200')
 	baudrate=${opt#b}
-	msg.info "baudrate: $opt"
+	msg -i "baudrate: $opt"
 
 	# flow control
 	opt=$(input -o menu -t 'flow control setup' -d 'none' 'none' 'XON_OFF' 'RST_CTS' 'DSR_STR')
 	flow_control=${opt}
-	msg.info "flow control: $opt"
+	msg -i "flow control: $opt"
 
 	# parity
 	opt=$(input -o menu -t 'parity setup' -d 'none' 'none' 'odd' 'even' 'mark' 'space')
 	parity=${opt}
-	msg.info "parity: $opt"
+	msg -i "parity: $opt"
 
 	# data bit
 	opt=$(input -o menu -t 'data bit setup' -d '8' '5' '6' '7' '8' '9')
 	data_bits=${opt}
-	msg.info "data bits: $opt"
+	msg -i "data bits: $opt"
 
 	# stop bit
 	opt=$(input -o menu -t 'stop bit setup' -d '1' '1' '1.5' '2')
 	stop_bits=${opt}
-	msg.info "stop bits: $opt"
+	msg -i "stop bits: $opt"
 
 	config.set cmd "$cmd"
 	config.set baudrate "$baudrate"
@@ -213,7 +214,7 @@ if [[ -n "$pnum" ]]; then
 fi
 
 if [[ -z "$port" ]]; then
-	msg.exit 1 "invalid port: '$port'"
+	msg -q 1 "invalid port: '$port'"
 fi
 
 cmd="$cmd $(config.$(basename ${cmd#.exe}))"
@@ -221,7 +222,7 @@ if [[ -z "$WSL_DISTRO_NAME" ]]; then
 	cmd="sudo $cmd"
 fi
 
-msg.info "port: $port"
+msg -i "port: $port"
 touch $log
 dbg.cmd "$cmd"
 leave
