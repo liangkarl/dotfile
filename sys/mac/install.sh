@@ -30,8 +30,6 @@ eval ${pos}/install
 
 nvim +PlugInstall +qa
 
-load system
-
-sys.auto_alter_cmd ls
-sys.auto_alter_cmd vim
-sys.alter_cmd vim $(which nvim)
+user-alts auto ls
+user-alts auto vim
+user-alts install vim $(which nvim)

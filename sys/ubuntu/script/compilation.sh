@@ -12,7 +12,7 @@ found_err=n
 if cmd.has apt; then
 	for c in ${list[@]}; do
 		if sudo apt install -y $c; then
-			sys.alter_cmd $c $(which $c)
+			user-alts install $c $(which $c)
 			msg.info "==== Install $c completed ===="
 		else
 			found_err=y

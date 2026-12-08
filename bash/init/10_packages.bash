@@ -1,15 +1,5 @@
 #!/usr/bin/env bash
 
-configure_alternatives() {
-    local admdir altdir
-
-    admdir=$(sys.info ua_admdir)
-    [[ -e "$admdir" ]] || mkdir -p $admdir
-
-    altdir=$(sys.info ua_altdir)
-    [[ -e "$altdir" ]] || mkdir -p $altdir
-}
-
 configure_fuzzy_finder() {
 
     if cmd.has fzf; then
@@ -76,10 +66,9 @@ configure_fuzzy_finder() {
 }
 
 configure_update_alternative() {
-    export DPKG_ADMINDIR="$(sys.info ua_altdir)"
+    export DPKG_ADMINDIR="$(bash-env get ua_altdir)"
 }
 
-oneshot configure_alternatives
 
 oneshot configure_update_alternative
 oneshot configure_fuzzy_finder

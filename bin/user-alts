@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+
+usage() {
+    echo "Usage: user-alts install CMD LOCATION [PRIORITY]" >&2
+    echo "       user-alts auto CMD [PRIORITY]" >&2
+    echo "       user-alts config CMD" >&2
+    echo "       user-alts uninstall CMD" >&2
+    echo "       user-alts remove CMD" >&2
+    echo "       user-alts list [CMD]" >&2
+}
+
+alter() {
+    command update-alternatives --altdir "$ua_altdir" --admindir "$ua_admdir" "$@"
+}
+
+install_alt() {
+    local path=$1 priority=$2
+    if [[ ! -e "$path" ]]; then
+        echo "user-alts: cannot find: $path" >&2
+        return 1
+    fi
+    path=$(cd "$(dirname "$path")" && pwd -P)/$(basename "$path") || return 1
+    alter --install "$bin/$name" "$name" "$path" "$priority"
+}
+
+auto_alt() {
+    local priority=${1:-300} status=0 path
+    while IFS= read -r path; do
+        [[ "$path" == "$bin/$name" ]] && continue
+        printf 'add: %s (pr:%s)\n' "$path" "$priority"
+        install_alt "$path" "$priority" || status=1
+        priority=$((priority - 10))
+    done < <(type -aP "$name")
+    return "$status"
+}
+
+remove_alt() {
+    local paths path i selection
+    local -a choices
+    paths=$(alter --list "$name") || return $?
+    choices=()
+    while IFS= read -r path; do
+        [[ -n "$path" ]] && choices+=("$path")
+    done <<< "$paths"
+    for i in "${!choices[@]}"; do
+        printf '%d) %s\n' "$((i + 1))" "${choices[i]}"
+    done
+    printf 'Select an alternative to remove (0 to cancel): ' >&2
+    IFS= read -r selection || return 1
+    [[ -z "$selection" || "$selection" == 0 ]] && return 0
+    for i in "${!choices[@]}"; do
+        if [[ "$selection" == "$((i + 1))" ]]; then
+            alter --remove "$name" "${choices[i]}"
+            return $?
+        fi
+    done
+    echo "user-alts: invalid selection: $selection" >&2
+    return 2
+}
+
+list_alt() {
+    local group=$1 query line link='' target='' status=''
+    if ! query=$(alter --query "$group" 2>/dev/null); then
+        printf '%s: not registered with user-alts\n' "$group" >&2
+        return 1
+    fi
+    while IFS= read -r line; do
+        case "$line" in
+            'Link: '*) link=${line#Link: } ;;
+            'Value: '*) target=${line#Value: } ;;
+            'Status: '*) status=${line#Status: } ;;
+        esac
+    done <<< "$query"
+    printf '%-20s %-40s %-40s %-10s\n' "$group" "$link" "$target" "$status"
+}
+
+case "${1:-}" in
+    install) [[ $# -ge 3 && $# -le 4 ]] || { usage; exit 2; } ;;
+    auto) [[ $# -ge 2 && $# -le 3 ]] || { usage; exit 2; } ;;
+    config|uninstall|remove) [[ $# -eq 2 ]] || { usage; exit 2; } ;;
+    list) [[ $# -le 2 ]] || { usage; exit 2; } ;;
+    *) usage; exit 2 ;;
+esac
+
+action=$1
+shift
+name=${1:-}
+[[ $# -gt 0 ]] && shift
+
+# Preserve existing system info settings and their established defaults.
+info_file=${SYS_INFO:-${BASH_CFG:-${XDG_CONFIG_HOME:-$HOME/.config}/bash}/info}
+if [[ -f "$info_file" ]]; then
+    source "$info_file"
+fi
+bin=${bin:-$HOME/.local/bin}
+ua_altdir=${ua_altdir:-$HOME/.local/etc/alternatives}
+ua_admdir=${ua_admdir:-$HOME/.local/etc/alternatives-admin}
+mkdir -p "$bin" "$ua_altdir" "$ua_admdir" || exit 1
+
+case "$action" in
+    install) install_alt "$1" "${2:-300}" ;;
+    config) alter --config "$name" ;;
+    uninstall) alter --remove-all "$name" ;;
+    remove) remove_alt ;;
+    list)
+        printf '%-20s %-40s %-40s %-10s\n' 'COMMAND' 'LINK' 'TARGET' 'STATUS'
+        if [[ -n "$name" ]]; then
+            list_alt "$name"
+        else
+            selections=$(alter --get-selections) || exit $?
+            while read -r group _; do
+                [[ -n "$group" ]] || continue
+                list_alt "$group" || exit $?
+            done <<< "$selections"
+        fi
+        ;;
+    auto) auto_alt "${1:-300}" ;;
+esac

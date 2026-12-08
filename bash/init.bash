@@ -69,7 +69,6 @@ export -f PATH.add PATH.reload
 # bash-env would need to be loaded from .local/bin
 PATH.add "$LOCAL_BIN"
 source "$(bash-env)"
-load --export system
 
 # for debug
 load devel
@@ -86,7 +85,7 @@ oneshot ext_init
 # source bash/env/12_ps1.bash;
 # ...
 source "${BASH_CFG}/full-init.bash"
-dbg.cmd "PATH.add '$(sys.info bin)'"
+dbg.cmd "PATH.add '$(bash-env get bin)'"
 
 msg.dbg "path: $PATH"
 msg.dbg "completed"

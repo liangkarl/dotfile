@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-source "$(bash-env)" || { return 1 2>/dev/null || exit 1; }
+source bash-env || { return 1 2>/dev/null || exit 1; }
 # Name:
 # $0 - A simple CLI serial console that supports tio, ss, plink and
 #      putty.

@@ -1,9 +1,47 @@
 #!/usr/bin/env bash
 
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-    # Executed
-    echo "$0"
-    exit
+if [[ "${BASH_SOURCE[0]}" == "$0" && ${#BASH_SOURCE[@]} -eq 1 ]]; then
+    if [[ $# -eq 0 ]]; then
+        echo "$0"
+        exit
+    fi
+
+    usage() {
+        echo "Usage: bash-env set NAME VALUE"
+        echo "       bash-env get NAME"
+        echo "       bash-env del NAME"
+        echo "       bash-env list"
+        echo "       bash-env reset"
+        echo "       bash-env help"
+    } >&2
+
+    action=$1
+    shift
+
+    source "${BASH_SOURCE[0]}" || exit 1
+    load config || exit 1
+
+    info_file=${SYS_INFO:-${BASH_CFG}/info}
+    config.load "$info_file" || exit 1
+
+    case $action in
+        set)
+            [[ $# -eq 2 ]] || { usage; exit 2; }
+            config.set "$1" "$2" && config.save ;;
+        get)
+            [[ $# -eq 1 ]] || { usage; exit 2; }
+            config.get value "$1" || exit 1
+            printf '%s\n' "$value"
+            ;;
+        del)
+            [[ $# -eq 1 ]] || { usage; exit 2; }
+            config.del "$1" && config.save ;;
+        list)
+            config.dump ;;
+        help)
+            usage; exit 2 ;;
+    esac
+    exit $?
 fi
 
 ## Source Start (not for script running) ##

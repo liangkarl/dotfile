@@ -31,9 +31,9 @@ alias man="\
     man"
 
 if cmd.has update-alternatives; then
-    # alias update-alternatives="update-alternatives --altdir $(sys.info ua_altdir) --admindir $(sys.info ua_admdir)"
+    # alias update-alternatives="update-alternatives --altdir $(bash-env get ua_altdir) --admindir $(bash-env get ua_admdir)"
     update-alternatives() {
-        command update-alternatives --altdir $(sys.info ua_altdir) --admindir $(sys.info ua_admdir) "$@"
+        command update-alternatives --altdir $(bash-env get ua_altdir) --admindir $(bash-env get ua_admdir) "$@"
     }
     export -f update-alternatives
 fi
