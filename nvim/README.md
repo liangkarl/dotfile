@@ -26,6 +26,64 @@ their existing behavior.
 
 ## Plugin
 
+### Local AI completion (Ollama)
+
+Start Ollama with the selected model installed. Minuet uses the local
+OpenAI-compatible FIM endpoint at `http://localhost:11434/v1/completions`.
+
+Minuet requests three AI candidates per completion. A temperature of 0.4 allows
+alternatives even for models with a zero-temperature default. Duplicate results
+are removed, so fewer than three distinct suggestions may appear. FIM uses
+three separate requests, which increases CPU work and can add latency.
+In the cmp menu, select alternatives with Tab/Shift+Tab. For virtual text, use
+Alt+]/Alt+[; the preview shows the current candidate and total, such as `(2/3)`.
+
+| Preset | Ollama model |
+| --- | --- |
+| `qwen_1_5b` | `qwen2.5-coder-1.5b-q6-fim:latest` |
+| `qwen_3b` | `qwen2.5-coder-3b-q6-fim:latest` |
+| `codegemma_2b` | `codegemma-2b-q6-fim:latest` |
+| `wisp_1_5b` (default) | `wisp-2.1-1.5b-pro-q6-fim:latest` |
+
+- nvim-cmp automatically offers single-line Minuet entries alongside LSP,
+  snippets, and buffer words. Use Tab/Shift+Tab to select and Enter to accept.
+  AI requests run after a 100 ms typing pause, including inside identifiers
+  such as `cmp.vi`. The source preserves the typed prefix when inserting the
+  model's continuation and refreshes as typing continues.
+  Automatic AI menu completion stays quiet when only indentation precedes the
+  cursor, so Tab and Space can indent freely. Virtual text is cleared when
+  typing or moving the cursor and stays hidden while the menu is open.
+- On an empty or indentation-only line, Minuet automatically requests the full
+  suggestion as virtual text, including multiple lines. It waits for the configured
+  debounce (100 ms) after entering or editing that line. Tab and Space still indent;
+  they do not accept virtual text.
+- Close a visible completion menu with Ctrl+p or Ctrl+e to request virtual text
+  after one second. The timer starts on manual menu closure, not on a typing
+  pause. Model inference takes additional time. Typing, moving the cursor,
+  reopening the menu, or leaving insert mode cancels the delayed request.
+  Automatic menu closure and accepting an entry do not start this timer.
+- Use Alt+] to request/cycle virtual-text suggestions, Alt+[ to cycle backward,
+  Alt+a to accept the full suggestion, and Alt+e to dismiss it. These keys operate
+  while the completion menu is closed. Ctrl+p opens the menu when it is closed.
+  AutoPairs' Alt+[/Alt+] movement and Alt+e fast-wrap shortcuts are disabled
+  to reserve these keys for Minuet; normal bracket pairing remains enabled.
+  The local controller manages virtual-text triggering; leave Minuet's built-in
+  virtual-text auto-trigger disabled to keep these modes separate.
+- `:Minuet change_preset qwen_3b` selects the 3B model;
+  `:Minuet change_preset qwen_1_5b` selects the Qwen 1.5B model.
+  `:Minuet change_preset codegemma_2b` selects CodeGemma 2B Q6 FIM.
+  `:Minuet change_preset wisp_1_5b` selects Wisp 2.1 1.5B Pro Q6 FIM.
+  Both frontends share the selected model. Selection lasts for the session.
+
+The cmp filter excludes multiline entries while Minuet retains the full
+suggestion for virtual text. Both frontends default to 64 generated tokens and
+a 1.5-second streaming timeout, which can return partial suggestions. A cold
+model load may exceed this timeout and produce no suggestion; retry once loaded.
+For longer suggestions, use `:Minuet change_preset multiline` (256 tokens,
+5-second timeout), then Alt+] in insert mode. This keeps the selected model.
+Select any model preset above again to restore the faster settings. Minuet's
+64-token limit overrides Wisp's model-level default of 32 tokens.
+
 There were some good plugins dropped out the installed list as they
 could not handle large project, file or syntax well, or some of them
 were with complicated configuration that drive me crazy.

@@ -8,5 +8,9 @@ return { -- enhance [/{/'..., auto balance pairs
   init = function()
     -- Reserve Alt+b/B for the Bash word motions, including buffer-local maps.
     vim.g.AutoPairsShortcutBackInsert = ''
+    -- Reserve virtual-text cycling and dismissal keys, including buffer-local maps.
+    vim.g.AutoPairsMoveCharacter = (vim.g.AutoPairsMoveCharacter or "()[]{}\"'")
+      :gsub('%[', ''):gsub('%]', '')
+    vim.g.AutoPairsShortcutFastWrap = ''
   end
 }

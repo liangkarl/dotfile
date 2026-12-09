@@ -55,17 +55,6 @@ return { -- Autocomplete framework
         })
       end
     },
-    {
-      "Exafunction/windsurf.nvim",
-      dependencies = {
-        "nvim-lua/plenary.nvim",
-        "hrsh7th/nvim-cmp",
-      },
-      enabled = true,
-      config = function()
-        require("codeium").setup({})
-      end
-    },
 
     'onsails/lspkind.nvim',
   },
@@ -81,7 +70,9 @@ return { -- Autocomplete framework
     cap = require('cmp_nvim_lsp').default_capabilities(cap)
 
     cmp.setup {
+      preselect = cmp.PreselectMode.None,
       completion = { keyword_length = 1, },
+      performance = { fetching_timeout = 2000, },
       formatting = {
         format = lspkind.cmp_format({
           -- Reference: https://github.com/onsails/lspkind.nvim
@@ -90,8 +81,13 @@ return { -- Autocomplete framework
           ellipsis_char = '...', -- when popup menu exceed maxwidth, the truncated part would show ellipsis_char instead (must define maxwidth first)
           show_labelDetails = true, -- show labelDetails in menu. Disabled by default
           -- Debug purpose: show source name
+          before = function(entry, vim_item)
+            vim_item.menu = entry.source.name
+                        return vim_item
+          end,
           -- before = function(entry, vim_item)
-          --   vim_item.menu = entry.source.name
+          --   local source = entry.source.name == 'minuet' and 'Ollama' or entry.source.name
+          --   vim_item.menu = '' .. source .. ']'
           --   return vim_item
           -- end,
           symbol_map = {
@@ -127,20 +123,38 @@ return { -- Autocomplete framework
 
         ['<C-p>'] = cmp.mapping(function(fallback)
           if cmp.visible() then
-            cmp.close()
+            require('core.ai-completion').close_menu()
           else
-            cmp.complete()
+            require('core.ai-completion').open_menu()
+          end
+        end, { "i", "s" }),
+
+        ['<C-e>'] = cmp.mapping(function(fallback)
+          if cmp.visible() then
+            require('core.ai-completion').close_menu()
+          else
+            fallback()
           end
         end, { "i", "s" }),
 
         ['<cr>'] = cmp.mapping.confirm {
           behavior = cmp.ConfirmBehavior.Replace,
-          select = true,
+          -- Let the replace work only the menu item was selected
+          select = false,
         },
       },
       sources = {
-        -- { name = 'cmp_tabnine' },
-        -- { name = 'codeium' },
+        {
+          name = 'minuet',
+          keyword_pattern = [[\S\+]],
+          keyword_length = 1,
+          -- Minuet also returns full suggestions; reserve those for virtual text.
+          entry_filter = function(entry)
+            local item = entry:get_completion_item()
+            local text = (item.textEdit and item.textEdit.newText) or item.insertText or item.label
+            return not text:find('[\r\n]')
+          end,
+        },
         { name = 'nvim_lsp' },
         { name = 'luasnip' },
         { name = 'buffer' },
