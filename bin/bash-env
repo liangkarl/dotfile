@@ -38,6 +38,9 @@ if [[ "${BASH_SOURCE[0]}" == "$0" && ${#BASH_SOURCE[@]} -eq 1 ]]; then
             config.del "$1" && config.save ;;
         list)
             config.dump ;;
+        reset)
+            rm "$info_file"
+            touch "$info_file";;
         help)
             usage; exit 2 ;;
     esac

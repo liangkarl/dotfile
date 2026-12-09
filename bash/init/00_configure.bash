@@ -6,11 +6,11 @@ if ! cmp -s ${SYS_INFO} ${SYS_INFO}.last; then (
     load config
 
     config.load ${SYS_INFO}
-    config.get system system
-    if [[ -z "$system" ]]; then
-        system=$(cmd.try "sw_vers -productName" "lsb_release -i -s")
-        system=${system,,}
-        config.set system "${system}$([[ -n "$WSL_DISTRO_NAME" ]] && echo ':wsl')"
+    config.set system "$(uname)"
+    if [[ -n "$WSL_DISTRO_NAME" ]]; then
+        config.set wsl 'y'
+    else
+        config.set wsl 'n'
     fi
 
     config.get bin bin
