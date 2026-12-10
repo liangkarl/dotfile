@@ -574,6 +574,7 @@ local function config()
     {
       group = "LSP",
       mode = "n",
+      { '<leader>e', function() vim.diagnostic.open_float({ scope = 'line', focus = false }) end, desc = "Show line diagnostics (LSP)" },
       { '<leader>;t', desc = "<cmd>DapToggleBreakpoint<cr>" },
       { '<leader>;c', desc = "<cmd>DapContinue<cr>" },
       { '<leader>;t', desc = "<cmd>DapToggleRepl<cr>" },

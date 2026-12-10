@@ -22,11 +22,13 @@ local function edit(enable)
     vim.opt.scrolloff = 5
     vim.opt.sidescrolloff = 5
     space.highlight()
+    vim.diagnostic.config({ signs = true })
   else
     vim.opt.colorcolumn = ''
     vim.opt.scrolloff = 999
     vim.opt.sidescrolloff = 10
     space.unhighlight()
+    vim.diagnostic.config({ signs = false })
   end
 end
 
@@ -34,9 +36,8 @@ vim.g.editorconfig = false
 -- cmd.colorscheme('material-darker')
 
 -- https://stackoverflow.com/questions/69290794/
-vim.diagnostic.config({ virtual_text = false })
+vim.diagnostic.config({ virtual_text = false, signs = false, update_in_insert = true })
 vim.o.updatetime = 1000
-vim.cmd [[autocmd CursorHold,CursorHoldI * lua vim.diagnostic.open_float(nil, {focus=false})]]
 
 vim.cmd("highlight clear LineNr")
 vim.cmd("highlight clear CursorLine")
@@ -69,10 +70,12 @@ m.autocmd("FileType", "Telescope*", function () vim.b.skip_edit = true end, {
   desc = "Black list for edit mode",
   group = gid
 })
+
 m.autocmd("InsertLeave", '*', function() edit(false) end, {
   desc = 'Viewer Mode',
   group = gid
 })
+
 m.autocmd("InsertEnter", '*', function() edit(true) end, {
   desc = 'Edit Mode',
   group = gid
