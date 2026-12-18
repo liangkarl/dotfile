@@ -65,6 +65,7 @@ require("lazy").setup({
   require('config.bufresize'),
   require('config.edgy'),
   require('config.maximizer'),
+  require('config.glance'),
 
   -- jump list
   require('config.jumppack'),

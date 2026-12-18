@@ -1,16 +1,38 @@
 local M = {}
 local api = vim.api
 
+-- Check whether the current environment is in Mac
+-- @return: true if the current environment is in Mac
 IN_MAC = function()
   return vim.fn.has('macunix') == 1
 end
 
+-- Automatically convert ALT to proper keys for Mac and PC.
 ALT_ = function (key)
   if IN_MAC() then
     return '<M-' .. key .. '>'
   else
     return '<A-' .. key .. '>'
   end
+end
+
+-- This function would run commands before checking its availability.
+-- Also, Automatically run the next available command.
+-- @list: a list of {id = string, action = string}
+-- @id: package name
+-- @action: running comamnd with ':'
+run_order = function(list)
+  local ok
+
+  for _,t in ipairs(list) do
+    ok = pcall(require, t.id)
+    if ok == true then
+      vim.cmd(t.action)
+      return
+    end
+  end
+
+  print("no matched function for the key")
 end
 
 M.key_is_free = function(mode, lhs)

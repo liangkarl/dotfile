@@ -124,20 +124,6 @@ local function config()
   local lsp = vim.lsp.buf
   local gid
 
-  local exe_loop = function(list)
-    local ok
-
-    for _,t in ipairs(list) do
-      ok = pcall(require, t.id)
-      if ok == true then
-        vim.cmd(t.action)
-        return
-      end
-    end
-
-    print("no matched function for the key")
-  end
-
   local telescope = require("telescope")
   local builtin = require("telescope.builtin")
   local actions = require("telescope.actions")
@@ -476,19 +462,19 @@ local function config()
       { 'g0', '^', desc = "Go to the first character of line" },
       { 'g9', '$', desc = "Go to the end of line" },
       { "g[", function ()
-        exe_loop({
+        run_order({
           { id = 'trouble', action = 'Trouble lsp_outgoing_calls toggle' },
           { id = 'telescope', action = 'Telescope lsp_incoming_calls' },
         })
       end, desc = "LSP: Incoming Calls" },
       { "g]", function ()
-        exe_loop({
+        run_order({
           { id = 'trouble', action = 'Trouble lsp_incoming_calls toggle' },
           { id = 'telescope', action = 'Telescope lsp_outgoing_calls' },
         })
       end, desc = "LSP: Outgoing Calls" },
       { "gr", function ()
-        exe_loop({
+        run_order({
           { id = 'trouble', action = 'Trouble lsp_references toggle' },
           { id = 'telescope', action = 'Telescope lsp_references' },
           { id = 'coc', action = "<Plug>(coc-references)" },
@@ -496,7 +482,7 @@ local function config()
         })
       end, desc = "Code Reference" },
       { 'gd', function ()
-        exe_loop({
+        run_order({
           { id = 'trouble', action = 'Trouble lsp_definitions toggle' },
           { id = 'telescope', action = 'Telescope lsp_definitions' },
           { id = 'coc', action = "<Plug>(coc-definition)" },
@@ -504,7 +490,7 @@ local function config()
         })
       end, desc = "Definition" },
       { 'gD', function ()
-        exe_loop({
+        run_order({
           { id = 'trouble', action = 'Trouble lsp_type_definitions toggle' },
           { id = 'telescope', action = 'Telescope lsp_type_definitions' },
           { id = 'coc', action = "<Plug>(coc-type-definition)" },
@@ -512,7 +498,7 @@ local function config()
         })
       end, desc = "Type Definition" },
       { 'gp', function ()
-        exe_loop({
+        run_order({
           { id = 'trouble', action = 'Trouble lsp_implementations toggle' },
           { id = 'telescope', action = 'Telescope lsp_implementations' },
           { id = 'coc', action = "<Plug>(coc-implementation)" },
@@ -625,6 +611,7 @@ local function config()
           -- max_height = 25,   -- Optional: Set a maximum height
         })
       end, desc = "LSP: Show Symbol Info" },
+      { '<leader>K', '<cmd>Glance definitions<cr>', desc = 'Glance definitions' },
       { '<leader>sh', function ()
         lsp.signature_help({ border = "rounded" })
       end, desc = "LSP: Show Signature Help" },
