@@ -7,10 +7,12 @@ return {
       require("minuet").setup({
         provider = "openai_fim_compatible",
         n_completions = 3,
-        context_window = 1024,
-        debounce = 100,
-        throttle = 0,
-        request_timeout = 1.5,
+        context_window = 512,
+        context_ratio = 0.75,
+        debounce = 300,
+        throttle = 1000,
+        request_timeout = 10,
+        -- notify = "debug",
         add_single_line_entry = true,
         enable_predicates = {
           function()
@@ -34,7 +36,7 @@ return {
             api_key = function() return "ollama" end,
             name = "Ollama",
             end_point = "http://localhost:11434/v1/completions",
-            model = "wisp-2.1-1.5b-pro-q6-fim:latest",
+            model = "deepseek-coder-5.7b-q5-fim:latest",
             stream = true,
             optional = {
               max_tokens = 64,
@@ -75,6 +77,25 @@ return {
             provider_options = {
               openai_fim_compatible = {
                 model = "wisp-2.1-1.5b-pro-q6-fim:latest",
+                optional = { max_tokens = 64 },
+              },
+            },
+          },
+          deepseek_5_7b = {
+            request_timeout = 1.5,
+            provider_options = {
+              openai_fim_compatible = {
+                model = "deepseek-coder-5.7b-q5-fim:latest",
+                optional = { max_tokens = 64 },
+              },
+            },
+          },
+          mellum_4b = {
+            request_timeout = 1.5,
+            provider_options = {
+              openai_fim_compatible = {
+                model = "mellum-4b-dpo-q5-fim:latest",
+
                 optional = { max_tokens = 64 },
               },
             },
